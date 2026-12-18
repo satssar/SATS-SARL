@@ -438,8 +438,18 @@
         <label>Société<input name="societe" autocomplete="organization" placeholder="Votre entreprise"></label>
       </div>
       <div class="f-row">
-        <label>Téléphone<input name="tel" type="tel" autocomplete="tel" placeholder="+237 …"></label>
-        <label>Type de transport
+        <label>E-mail *<input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="vous@exemple.com"></label>
+        <label>Téléphone *<span class="tel-row"><select name="ind" aria-label="Indicatif du pays">
+            <option value="+237" title="Cameroun">CM +237</option>
+            <option value="+235" title="Tchad">TD +235</option>
+            <option value="+236" title="Centrafrique">CF +236</option>
+            <option value="+242" title="Congo">CG +242</option>
+            <option value="+241" title="Gabon">GA +241</option>
+            <option value="+240" title="Guinée équatoriale">GQ +240</option>
+            <option value="">Autre</option>
+          </select><input name="tel" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="6XX XX XX XX"></span></label>
+      </div>
+      <label>Type de transport
           <select name="type">
             <option>Hydrocarbures (citerne)</option>
             <option>Marchandises sur plateau</option>
@@ -448,19 +458,20 @@
             <option>Autre / je ne sais pas</option>
           </select>
         </label>
-      </div>
       <div class="f-row">
         <label>Départ<input name="depart" placeholder="Ex. Douala"></label>
         <label>Destination<input name="dest" placeholder="Ex. Garoua, N'Djamena…"></label>
       </div>
       <label>Volume / quantité<input name="vol" placeholder="Ex. 36&nbsp;000 L, 2 véhicules…"></label>
       <label>Message<textarea name="msg" rows="3" placeholder="Précisions utiles (fréquence, dates, contraintes…)"></textarea></label>
-      <p class="f-err" id="fErr" role="alert" hidden>Merci d'indiquer au moins votre nom.</p>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <p class="f-err" id="fErr" role="alert" hidden>Merci d'indiquer votre nom, une adresse e-mail valide et votre numéro de téléphone.</p>
+      <p class="f-ok" id="fOk" role="status" hidden>Merci ! Votre demande a bien été envoyée à SATS. Nous vous répondrons par e-mail.</p>
       <div class="f-btns">
         <button class="btn btn-wa" type="button" id="sendWa"><svg><use href="#i-wa"/></svg>Envoyer sur WhatsApp</button>
         <button class="btn btn-ghost" type="button" id="sendMail"><svg><use href="#i-mail"/></svg>Envoyer par e-mail</button>
       </div>
-      <p class="f-note">Aucune donnée n'est stockée sur ce site : le message s'ouvre dans WhatsApp ou votre messagerie, vous gardez la main avant l'envoi.</p>
+      <p class="f-note">« Envoyer par e-mail » transmet votre demande directement à SATS, sans ouvrir votre messagerie (service d'envoi FormSubmit). « Envoyer sur WhatsApp » ouvre WhatsApp avec le message prêt.</p>
     </form>
   </div>
 </section>

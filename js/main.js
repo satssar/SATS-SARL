@@ -15,7 +15,8 @@
     shareText: 'SATS: petroleum and freight road transport, Douala · CEMAC.',
     hello: 'Hello SATS, I would like a transport quote.',
     name: 'Name', company: 'Company', phone: 'Phone', type: 'Type of transport', route: 'Route', vol: 'Volume / quantity',
-    subject: 'Quote request — '
+    subject: 'Quote request — ', email: 'Email',
+    sending: 'Sending…', sendFail: 'Sending failed. Please try again, or use WhatsApp.'
   } : {
     ready: 'Tout est vérifié : prêt à rouler, bonne route !',
     todo: "Cochez chaque point : c'est exactement ce que fait notre équipage.",
@@ -24,7 +25,8 @@
     shareText: 'SATS : transport d\'hydrocarbures et de marchandises, Douala · CEMAC.',
     hello: 'Bonjour SATS, je souhaite un devis de transport.',
     name: 'Nom', company: 'Société', phone: 'Téléphone', type: 'Type de transport', route: 'Trajet', vol: 'Volume / quantité',
-    subject: 'Demande de devis — '
+    subject: 'Demande de devis — ', email: 'E-mail',
+    sending: 'Envoi en cours…', sendFail: "L'envoi n'a pas abouti. Réessayez, ou utilisez WhatsApp."
   };
 
   /* ---------- Titre du hero : mots animés ---------- */
@@ -281,34 +283,72 @@
 
   /* ---------- Formulaire : WhatsApp / e-mail ---------- */
   var form = $('#quote'), err = $('#fErr');
+  function phone() {
+    var n = form.elements.tel.value.trim(), i = form.elements.ind.value;
+    return (i && n.charAt(0) !== '+') ? i + ' ' + n : n;
+  }
   function buildMessage() {
-    var f = new FormData(form), v = function (k) { return (f.get(k) || '').toString().trim(); };
+    var f = new FormData(form), v = function (k) { return k === 'tel' ? phone() : (f.get(k) || '').toString().trim(); };
     var L = [T.hello, ''];
     var sep = EN ? ': ' : ' : ';
     L.push(T.name + sep + v('nom'));
+    if (v('email')) L.push(T.email + sep + v('email'));
     if (v('societe')) L.push(T.company + sep + v('societe'));
-    if (v('tel')) L.push(T.phone + sep + v('tel'));
+    L.push(T.phone + sep + v('tel'));
     L.push(T.type + sep + v('type'));
     if (v('depart') || v('dest')) L.push(T.route + sep + (v('depart') || '?') + ' > ' + (v('dest') || '?'));
     if (v('vol')) L.push(T.vol + sep + v('vol'));
     if (v('msg')) { L.push(''); L.push(v('msg')); }
     return L.join('\n');
   }
+  var errMsg = err.textContent, ok = $('#fOk');
+  var mailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function valid() {
-    var n = form.elements.nom, ok = n.value.trim().length > 1;
-    n.classList.toggle('bad', !ok); err.hidden = ok;
-    if (!ok) n.focus();
-    return ok;
+    var n = form.elements.nom, m = form.elements.email, t = form.elements.tel;
+    var okN = n.value.trim().length > 1, okM = mailRe.test(m.value.trim());
+    var okT = t.value.replace(/\D/g, '').length >= 6;
+    n.classList.toggle('bad', !okN); m.classList.toggle('bad', !okM); t.classList.toggle('bad', !okT);
+    err.textContent = errMsg; err.hidden = okN && okM && okT; ok.hidden = true;
+    if (!okN) n.focus(); else if (!okM) m.focus(); else if (!okT) t.focus();
+    return okN && okM && okT;
   }
-  form.elements.nom.addEventListener('input', function () { this.classList.remove('bad'); err.hidden = true; });
+  ['nom', 'email', 'tel'].forEach(function (k) {
+    form.elements[k].addEventListener('input', function () { this.classList.remove('bad'); err.hidden = true; });
+  });
   $('#sendWa').addEventListener('click', function () {
     if (!valid()) return;
     openLink('https://wa.me/' + WA + '?text=' + encodeURIComponent(buildMessage()), true);
   });
-  $('#sendMail').addEventListener('click', function () {
-    if (!valid()) return;
-    var subj = T.subject + (form.elements.type.value);
-    openLink('mailto:' + MAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(buildMessage()), false);
+  var mailBtn = $('#sendMail'), busy = false;
+  mailBtn.addEventListener('click', function () {
+    if (busy || !valid()) return;
+    var f = new FormData(form), v = function (k) { return k === 'tel' ? phone() : (f.get(k) || '').toString().trim(); };
+    var label = mailBtn.lastChild.textContent;
+    busy = true; mailBtn.disabled = true; mailBtn.lastChild.textContent = T.sending;
+    var body = {
+      _subject: T.subject + v('type') + ' — ' + v('nom'),
+      _replyto: v('email'), _template: 'table', _captcha: 'false', _honey: v('_honey')
+    };
+    body[T.name] = v('nom'); body[T.email] = v('email');
+    if (v('societe')) body[T.company] = v('societe');
+    body[T.phone] = v('tel');
+    body[T.type] = v('type');
+    if (v('depart') || v('dest')) body[T.route] = (v('depart') || '?') + ' > ' + (v('dest') || '?');
+    if (v('vol')) body[T.vol] = v('vol');
+    if (v('msg')) body.Message = v('msg');
+    fetch('https://formsubmit.co/ajax/' + MAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+    }); }).then(function () {
+      form.reset(); ok.hidden = false; err.hidden = true;
+    }).catch(function () {
+      err.textContent = T.sendFail; err.hidden = false;
+    }).then(function () {
+      busy = false; mailBtn.disabled = false; mailBtn.lastChild.textContent = label;
+    });
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
 
