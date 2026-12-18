@@ -336,7 +336,7 @@
     if (v('depart') || v('dest')) body[T.route] = (v('depart') || '?') + ' > ' + (v('dest') || '?');
     if (v('vol')) body[T.vol] = v('vol');
     if (v('msg')) body.Message = v('msg');
-    fetch('https://formsubmit.co/ajax/' + MAIL, {
+    fetch('https://formsubmit.co/ajax/081824f236829d306e1d7cab3f45c1c5', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(body)
