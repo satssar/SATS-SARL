@@ -6,6 +6,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var WA = '237680907389';
   var MAIL = 'contact.sats.sarl@gmail.com';
+  var FORM_KEY = 'a82ae340-beed-427d-bbfd-e964158cc4cc'; // clé publique Web3Forms liée à la boîte de SATS
   var EN = (document.documentElement.lang || '').slice(0, 2) === 'en';
   var T = EN ? {
     ready: 'All checked: ready to roll, safe journey!',
@@ -326,17 +327,18 @@
     var label = mailBtn.lastChild.textContent;
     busy = true; mailBtn.disabled = true; mailBtn.lastChild.textContent = T.sending;
     var body = {
-      _subject: T.subject + v('type') + ' — ' + v('nom'),
-      _replyto: v('email'), _template: 'table', _captcha: 'false', _honey: v('_honey')
+      access_key: FORM_KEY, from_name: 'Site SATS',
+      subject: T.subject + v('type') + ' — ' + v('nom'),
+      replyto: v('email'), botcheck: !!v('_honey')
     };
-    body[T.name] = v('nom'); body.email = v('email'); // nom exact requis par FormSubmit pour « Répondre »
+    body[T.name] = v('nom'); body.email = v('email');
     if (v('societe')) body[T.company] = v('societe');
     body[T.phone] = v('tel');
     body[T.type] = v('type');
     if (v('depart') || v('dest')) body[T.route] = (v('depart') || '?') + ' > ' + (v('dest') || '?');
     if (v('vol')) body[T.vol] = v('vol');
     if (v('msg')) body.Message = v('msg');
-    fetch('https://formsubmit.co/ajax/081824f236829d306e1d7cab3f45c1c5', {
+    fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(body)
