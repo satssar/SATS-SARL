@@ -1,0 +1,13 @@
+# Seuls les fichiers du site sont publies ; tout le reste est ignore.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/404.html
+!/README.md
+!/CREDITS.md
+!/en/
+!/css/
+!/js/
+!/assets/
+*.zip
