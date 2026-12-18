@@ -329,7 +329,7 @@
       _subject: T.subject + v('type') + ' — ' + v('nom'),
       _replyto: v('email'), _template: 'table', _captcha: 'false', _honey: v('_honey')
     };
-    body[T.name] = v('nom'); body[T.email] = v('email');
+    body[T.name] = v('nom'); body.email = v('email'); // nom exact requis par FormSubmit pour « Répondre »
     if (v('societe')) body[T.company] = v('societe');
     body[T.phone] = v('tel');
     body[T.type] = v('type');
