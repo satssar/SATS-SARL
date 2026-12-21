@@ -273,8 +273,21 @@
   });
 
   /* ---------- Ouverture de lien (robuste sur mobile) ---------- */
+  /* ---------- Statistiques (GoatCounter) : clics WhatsApp, e-mail, téléphone ---------- */
+  function track(name) {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('data-nt')) return;
+    var h = a.getAttribute('href');
+    if (/wa\.me\//.test(h)) track('clic-whatsapp');
+    else if (/^mailto:/.test(h)) track('clic-email');
+    else if (/^tel:/.test(h)) track('clic-telephone');
+  });
+
   function openLink(url, blank) {
-    var a = document.createElement('a');
+    var a = document.createElement('a'); a.setAttribute('data-nt', '');
     a.href = url;
     if (blank) { a.target = '_blank'; a.rel = 'noopener'; }
     a.style.display = 'none';
@@ -318,6 +331,7 @@
   });
   $('#sendWa').addEventListener('click', function () {
     if (!valid()) return;
+    track('formulaire-whatsapp');
     openLink('https://wa.me/' + WA + '?text=' + encodeURIComponent(buildMessage()), true);
   });
   var mailBtn = $('#sendMail'), busy = false;
@@ -346,6 +360,7 @@
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
     }); }).then(function () {
       form.reset(); ok.hidden = false; err.hidden = true;
+      track('formulaire-email-envoye');
     }).catch(function () {
       err.textContent = T.sendFail; err.hidden = false;
     }).then(function () {
